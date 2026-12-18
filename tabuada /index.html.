@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabuada rosa</title>
+<meta name="claude:search" content="Gerador de tabuada em português. A pessoa escolhe um número, digitando ou usando os botões, e a página mostra a tabuada de multiplicação até 10, 12 ou 20. Visual em tons de rosa, com cartão central e lista de resultados. Também conhecida como tabela de multiplicação.">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #fff0f6;
+  --surface: #ffffff;
+  --soft: #ffe0ee;
+  --line: #f8c4dc;
+  --ink: #4a1530;
+  --muted: #86506a;
+  --pink: #db2777;
+  --pink-strong: #be185d;
+  --on-pink: #ffffff;
+  --shadow: 0 12px 40px rgba(219, 39, 119, .15);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d0914; --surface: #2c1120; --soft: #43182f; --line: #5c2542;
+    --ink: #ffe4ef; --muted: #e3a8c4; --pink: #f472b6; --pink-strong: #f9a8d4;
+    --on-pink: #3b0a21; --shadow: 0 12px 40px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d0914; --surface: #2c1120; --soft: #43182f; --line: #5c2542;
+  --ink: #ffe4ef; --muted: #e3a8c4; --pink: #f472b6; --pink-strong: #f9a8d4;
+  --on-pink: #3b0a21; --shadow: 0 12px 40px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0; min-height: 100%;
+  background: var(--bg); color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding: 32px 16px;
+}
+.app {
+  width: 100%; max-width: 520px;
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+header {
+  background: var(--pink);
+  color: var(--on-pink);
+  padding: 28px 28px 24px;
+}
+h1 { margin: 0 0 4px; font-size: 1.9rem; line-height: 1.15; letter-spacing: -.01em; }
+header p { margin: 0; opacity: .92; }
+.panel { padding: 24px 28px 8px; display: grid; gap: 22px; }
+label, .legend { display: block; font-weight: 700; margin-bottom: 8px; }
+.stepper { display: flex; gap: 10px; align-items: stretch; }
+.stepper input {
+  flex: 1; min-width: 0; text-align: center;
+  font: inherit; font-size: 1.6rem; font-weight: 800; color: var(--ink);
+  background: var(--soft); border: 2px solid transparent; border-radius: 16px;
+  padding: 10px 12px;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input[aria-invalid="true"] { border-color: var(--pink-strong); }
+button { font: inherit; cursor: pointer; color: inherit; }
+.round {
+  width: 56px; border: 0; border-radius: 16px;
+  background: var(--soft); color: var(--pink-strong);
+  font-size: 1.6rem; font-weight: 800;
+}
+.round:hover { background: var(--line); }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.hint { min-height: 1.4em; margin: 8px 2px 0; font-size: .92rem; color: var(--muted); }
+.hint.error { color: var(--pink-strong); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-width: 44px; padding: 8px 12px;
+  border: 2px solid var(--line); border-radius: 999px;
+  background: transparent; font-weight: 700; color: var(--ink);
+}
+.chip:hover { background: var(--soft); }
+.chip[aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: var(--on-pink); }
+.actions { display: flex; gap: 10px; }
+.primary {
+  flex: 1; border: 0; border-radius: 16px; padding: 14px 18px;
+  background: var(--pink); color: var(--on-pink); font-weight: 800; font-size: 1.05rem;
+}
+.primary:hover { background: var(--pink-strong); color: var(--on-pink); }
+.ghost {
+  border: 2px solid var(--line); border-radius: 16px; padding: 12px 16px;
+  background: transparent; font-weight: 700;
+}
+.ghost:hover { background: var(--soft); }
+.result { padding: 8px 28px 28px; }
+.result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 12px; }
+.result-head h2 { margin: 0; font-size: 1.25rem; }
+.copy { padding: 6px 14px; font-size: .92rem; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; text-align: left;
+  padding: 12px 18px; border-radius: 14px;
+  background: var(--soft); border: 2px solid transparent;
+  font-size: 1.15rem;
+}
+.row:hover { border-color: var(--line); }
+.row[aria-pressed="true"] { background: var(--pink); color: var(--on-pink); }
+.row b { font-size: 1.3rem; color: var(--pink-strong); }
+.row[aria-pressed="true"] b { color: var(--on-pink); }
+.row.in { animation: pop .25s ease both; animation-delay: calc(var(--i) * 25ms); }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .row.in { animation: none; } }
+.empty { text-align: center; color: var(--muted); padding: 28px 12px; background: var(--soft); border-radius: 16px; }
+@media (max-width: 420px) {
+  header, .panel, .result { padding-left: 18px; padding-right: 18px; }
+  .round { width: 48px; }
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Tabuada</h1>
+    <p>Escolha um número e veja a tabuada na hora.</p>
+  </header>
+
+  <section class="panel" aria-label="Escolha do número">
+    <div>
+      <label for="num">Número</label>
+      <div class="stepper">
+        <button class="round" type="button" id="minus" aria-label="Diminuir número">−</button>
+        <input id="num" type="number" inputmode="numeric" min="0" max="1000" step="1" placeholder="0" aria-describedby="hint" autofocus>
+        <button class="round" type="button" id="plus" aria-label="Aumentar número">+</button>
+      </div>
+      <p id="hint" class="hint" role="status" aria-live="polite">Digite de 0 a 1000 ou use os botões.</p>
+    </div>
+
+    <div>
+      <span class="legend" id="quick-label">Atalhos</span>
+      <div class="chips" id="quick" role="group" aria-labelledby="quick-label"></div>
+    </div>
+
+    <div>
+      <span class="legend" id="upto-label">Multiplicar até</span>
+      <div class="chips" id="upto" role="group" aria-labelledby="upto-label"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" type="button" id="go">Gerar tabuada</button>
+      <button class="ghost" type="button" id="clear">Limpar</button>
+    </div>
+  </section>
+
+  <section class="result" aria-live="polite">
+    <div id="out"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var MAX = 1000;
+  var state = { n: null, upto: 10 };
+  var $ = function (id) { return document.getElementById(id); };
+  var num = $("num"), hint = $("hint"), out = $("out");
+
+  function setHint(text, isError) {
+    hint.textContent = text;
+    hint.className = "hint" + (isError ? " error" : "");
+    num.setAttribute("aria-invalid", isError ? "true" : "false");
+  }
+
+  // Atalhos 1 a 10
+  for (var i = 1; i <= 10; i++) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = i;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", (function (v) { return function () { num.value = v; generate(); }; })(i));
+    $("quick").appendChild(b);
+  }
+  // Limite da tabuada
+  [10, 12, 20].forEach(function (v) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = v; b.dataset.v = v;
+    b.setAttribute("aria-pressed", v === state.upto ? "true" : "false");
+    b.addEventListener("click", function () { state.upto = v; syncChips(); generate(true); });
+    $("upto").appendChild(b);
+  });
+
+  function syncChips() {
+    Array.prototype.forEach.call($("upto").children, function (c) {
+      c.setAttribute("aria-pressed", String(Number(c.dataset.v) === state.upto));
+    });
+    Array.prototype.forEach.call($("quick").children, function (c) {
+      c.setAttribute("aria-pressed", String(state.n !== null && Number(c.textContent) === state.n));
+    });
+  }
+
+  function parse() {
+    var raw = num.value.trim();
+    if (raw === "") return { empty: true };
+    var v = Number(raw);
+    if (!isFinite(v) || Math.floor(v) !== v) return { error: "Use apenas números inteiros, sem vírgula." };
+    if (v < 0 || v > MAX) return { error: "Escolha um número entre 0 e " + MAX + "." };
+    return { value: v };
+  }
+
+  function showEmpty() {
+    state.n = null; syncChips();
+    out.innerHTML = '<p class="empty">Sua tabuada aparece aqui. Escolha um número para começar.</p>';
+  }
+
+  function generate(silent) {
+    var p = parse();
+    if (p.empty) { setHint("Digite de 0 a " + MAX + " ou use os botões.", false); showEmpty(); return; }
+    if (p.error) { setHint(p.error, true); showEmpty(); return; }
+    state.n = p.value; syncChips();
+    setHint("Tabuada do " + p.value + " pronta. Toque em uma linha para destacá-la.", false);
+
+    var html = '<div class="result-head"><h2>Tabuada do ' + p.value + '</h2>' +
+      '<button class="ghost copy" type="button" id="copy">Copiar</button></div><ol>';
+    for (var k = 1; k <= state.upto; k++) {
+      html += '<li><button type="button" class="row in" style="--i:' + (k - 1) + '" aria-pressed="false">' +
+        '<span>' + p.value + ' × ' + k + '</span><b>' + (p.value * k) + '</b></button></li>';
+    }
+    out.innerHTML = html + "</ol>";
+  }
+
+  function step(d) {
+    var p = parse();
+    var cur = p.value === undefined ? 0 : p.value;
+    var next = Math.min(MAX, Math.max(0, cur + d));
+    num.value = next; generate();
+  }
+
+  // Eventos
+  num.addEventListener("input", generate);
+  num.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") generate();
+    if (e.key === "ArrowUp") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowDown") { e.preventDefault(); step(-1); }
+  });
+  $("plus").addEventListener("click", function () { step(1); });
+  $("minus").addEventListener("click", function () { step(-1); });
+  $("go").addEventListener("click", function () {
+    generate();
+    if (num.value.trim() === "") num.focus();
+  });
+  $("clear").addEventListener("click", function () {
+    num.value = ""; generate(); num.focus();
+  });
+
+  // Delegação: destacar linha e copiar
+  out.addEventListener("click", function (e) {
+    var row = e.target.closest(".row");
+    if (row) {
+      row.setAttribute("aria-pressed", String(row.getAttribute("aria-pressed") !== "true"));
+      return;
+    }
+    var copy = e.target.closest("#copy");
+    if (copy && state.n !== null) {
+      var lines = [];
+      for (var k = 1; k <= state.upto; k++) lines.push(state.n + " × " + k + " = " + (state.n * k));
+      var text = lines.join("\n");
+      var done = function (ok) {
+        copy.textContent = ok ? "Copiado!" : "Não foi possível copiar";
+        setTimeout(function () { copy.textContent = "Copiar"; }, 1800);
+      };
+      try {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } catch (err) { done(false); }
+    }
+  });
+
+  showEmpty();
+})();
+</script>
+</body>
+</html>
